@@ -1,32 +1,25 @@
 import { request } from '../../utils/requests.js'
 import { getCreateUserRequestBody, getUpdateUserRequestBody } from '../../utils/requestBodyGenerator/customer.js'
-import createUserSchema from '../../data/schema/createUserSchema.json' with { type: 'json' }
 
 export async function createUser() {
     it('Create user account', async function () {
         const requestBody = await getCreateUserRequestBody()
+        global.executionVariables['userPassword'] = requestBody.password;
 
-        await request(this, 'POST', '/users', requestBody, true, 
+        await request(this, 'POST', '/user', requestBody, false, 
             {
                 statusCode : 201,
                 expectedFields: ['email'],
                 expectedValues: [
                                     {path: 'name', value: requestBody.name},
-                                    {path: 'gender', value: requestBody.gender},
-                                    {path: 'status', value: requestBody.status}
+                                    {path: 'surname', value: requestBody.surname},
+                                    {path: 'email', value: requestBody.email},
                                 ],
-                expectedTypes: [
-                    {path: 'id', type: 'number'}
-                ],
                 executionVariables: [
-                                        {path: 'id', name: 'userId'},
                                         {path: 'name', name: 'userName'},
                                         {path: 'surname', name: 'userSurname'},
-                                        {path: 'gender', name: 'userGender'},
-                                        {path: 'status', name: 'userStatus'},
-                                        {path: 'email', name: 'userEmail'}
-                                    ],
-                schema: createUserSchema
+                                        {path: 'email', name: 'userEmail'},
+                                    ],  
             }
         )
     })
@@ -48,10 +41,9 @@ export async function createUserWithoutToken() {
 
 export async function deleteUser() {
     it('Delete user account', async function () {
-        const userId = global.executionVariables['userId'];
-        await request(this, 'DELETE', `/users/${userId}`, undefined, true,
+        await request(this, 'DELETE', `/user`, undefined, true,
             {
-              statusCode: 204
+              statusCode: 200
             }
         );
     })

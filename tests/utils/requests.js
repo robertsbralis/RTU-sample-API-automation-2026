@@ -11,7 +11,8 @@ export async function request(context, method, path, body = undefined, auth = tr
     const headers = customHeaders ? customHeaders : {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        ...(auth && {'Authorization': `Bearer ${config[global.env].token}`})
+        ...(auth && {'Authorization': `Bearer ${global.executionVariables['userToken']}`}),
+        'x-api-key': config[global.env].xApiKey
     }
 
     let response = null
@@ -21,7 +22,6 @@ export async function request(context, method, path, body = undefined, auth = tr
         case 'GET':
             response = await requestST.get(path).set(headers)
             responseBody = response.body
-            console.log(response.body)
 
             await performAssertion(responseBody, asserts, context, method, path, headers, response)
         

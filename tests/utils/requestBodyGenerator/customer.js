@@ -3,20 +3,17 @@ import { fileURLToPath } from 'url'
 import path from 'path'
 import { config } from '../../../config.js'
 import { generateRandomEmail } from '../helpers.js'
+import { faker } from '@faker-js/faker'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const accountRequestBody = JSON.parse(readFileSync(path.resolve(__dirname, '../../data/user/create_account.json'), 'utf8'))
 
 export async function getCreateUserRequestBody() {
-    const accountName = config[global.env].username.split(' ')[0]
-    const accountSurname = config[global.env].username.split(' ')[1]
-
-    accountRequestBody.name = accountName
-    accountRequestBody.surname = accountSurname
+    accountRequestBody.name = faker.person.firstName()
+    accountRequestBody.surname = faker.person.lastName()
     accountRequestBody.email = await generateRandomEmail()
-    accountRequestBody.status = config[global.env].status
-    accountRequestBody.gender = config[global.env].gender
+    accountRequestBody.password = faker.internet.password()
     
     return accountRequestBody
 }
